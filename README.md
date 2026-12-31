@@ -2,7 +2,7 @@
 
 Read-only credential enumeration for Linux hosts. Single file, no dependencies, designed to run from a constrained shell on a target you have access to.
 
-It finds credentials **humans left lying around** — in history files, notes, scripts, cronjobs, configs and logs — and **locates** the encrypted stores that need separate tooling to open.
+It finds credentials **humans left lying around**, in history files, notes, scripts, cronjobs, configs and logs. It also **locates** the encrypted stores that need separate tooling to open.
 
 ---
 
@@ -40,8 +40,8 @@ No Python, no network access, no installation.
 
 ```bash
 chmod +x credhunt.sh
-./credhunt.sh                    # quick mode (default) — seconds
-./credhunt.sh -f                 # full mode — adds filesystem-wide sweeps, minutes
+./credhunt.sh                    # quick mode (default), takes seconds
+./credhunt.sh -f                 # full mode, adds filesystem-wide sweeps, takes minutes
 ./credhunt.sh -o loot.txt        # also write output to a file
 ./credhunt.sh -f -o loot.txt     # both
 ./credhunt.sh -h                 # usage
@@ -67,7 +67,7 @@ bash /tmp/.c.sh
 
 ## Execution order
 
-Phases run in order of cost and probability — cheapest and most likely first.
+Phases run in order of cost and probability: cheapest and most likely first.
 
 | # | Phase | Covers |
 |---|-------|--------|
@@ -117,12 +117,12 @@ There is no root flag. The script checks `id -u` and adapts.
 
 | Check | As a normal user | As root |
 |-------|------------------|---------|
-| `find -readable` | Only what you can reach — high signal | Matches everything — low signal |
+| `find -readable` | Only what you can reach (high signal) | Matches everything (low signal) |
 | `/proc/*/environ` | Your own processes | Every process on the box |
 | WiFi PSKs, other users' keyrings and browser profiles | Only if world-readable | All of them |
 | Phase 11 | Skipped, with a note on what you are missing | Dumps shadow hashes and `opasswd` |
 
-**Run it as the lowest-privilege user first.** The `-readable` filter is only meaningful when you are actually constrained — that run answers "what can I reach that isn't mine," which is usually the question that matters.
+**Run it as the lowest-privilege user first.** The `-readable` filter is only meaningful when you are actually constrained. That run answers "what can I reach that isn't mine," which is usually the question that matters.
 
 Re-run as root after escalating. Expect Phase 3 to be noise on that pass.
 
@@ -176,7 +176,7 @@ sudo python3 laZagne.py all
 - **Phase 3 is weak as root.** `-readable` stops being a filter when you can read everything. Filter that section manually on a root run.
 - **It locates, it does not open.** Databases, keyrings, browser profiles and KeePass files are reported, not read.
 - **40-line cap per section.** Deliberate, but it can hide a long result. Re-run individual checks when a section looks cut short.
-- **No memory, no cracking, no privesc checks.** By design — see Scope.
+- **No memory, no cracking, no privesc checks.** By design: see Scope.
 
 ---
 
